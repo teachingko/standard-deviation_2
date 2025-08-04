@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중3 수학 - 통계와 산포도 학습</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1565c0;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .data-section {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .button-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-mean { background: #4caf50; color: white; }
+        .btn-mean:hover { background: #45a049; }
+        
+        .btn-deviation { background: #ff9800; color: white; }
+        .btn-deviation:hover { background: #f57c00; }
+        
+        .btn-variance { background: #9c27b0; color: white; }
+        .btn-variance:hover { background: #7b1fa2; }
+        
+        .btn-std { background: #f44336; color: white; }
+        .btn-std:hover { background: #d32f2f; }
+        
+        .btn-reset { background: #757575; color: white; }
+        .btn-reset:hover { background: #616161; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background: #f5f5f5;
+            font-weight: bold;
+        }
+        
+        .result-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid;
+            display: none;
+        }
+        
+        .mean-result {
+            background: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+        
+        .mean-result h3 { color: #2e7d32; }
+        
+        .deviation-result {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        
+        .deviation-result h3 { color: #ef6c00; }
+        
+        .variance-result {
+            background: #f3e5f5;
+            border-left-color: #9c27b0;
+        }
+        
+        .variance-result h3 { color: #7b1fa2; }
+        
+        .std-result {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        
+        .std-result h3 { color: #c62828; }
+        
+        .highlight-box {
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            margin: 10px 0;
+        }
+        
+        .green-highlight { border-left-color: #4caf50; }
+        .orange-highlight { border-left-color: #ff9800; }
+        .purple-highlight { border-left-color: #9c27b0; }
+        .red-highlight { border-left-color: #f44336; }
+        
+        .summary {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #757575;
+            display: none;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .sum-mean { background: #4caf50; }
+        .sum-variance { background: #9c27b0; }
+        .sum-std { background: #f44336; }
+        
+        .info-box {
+            background: rgba(255,255,255,0.9);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .data-table th {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .deviation-table th {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .variance-table th {
+            background: #9c27b0;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 중3 수학 - 통계와 산포도 학습</h1>
+        
+        <!-- 데이터 표시 -->
+        <div class="data-section">
+            <h2>📋 주어진 데이터 (수학 시험 점수)</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>순서</th>
+                        <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                        <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="background: #bbdefb; font-weight: bold;">점수</td>
+                        <td id="data-0">85</td><td id="data-1">92</td><td id="data-2">78</td>
+                        <td id="data-3">96</td><td id="data-4">88</td><td id="data-5">91</td>
+                        <td id="data-6">83</td><td id="data-7">89</td><td id="data-8">94</td>
+                        <td id="data-9">87</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 버튼들 -->
+        <div class="button-container">
+            <button class="btn btn-mean" onclick="showMean()">📈 평균 계산</button>
+            <button class="btn btn-deviation" onclick="showDeviations()">📏 편차 계산</button>
+            <button class="btn btn-variance" onclick="showVariance()">📊 분산 계산</button>
+            <button class="btn btn-std" onclick="showStandardDev()">📐 표준편차 계산</button>
+            <button class="btn btn-reset" onclick="resetAll()">🔄 초기화</button>
+        </div>
+        
+        <!-- 평균 계산 결과 -->
+        <div id="mean-section" class="result-section mean-result">
+            <h3>📈 평균 (Mean) 계산</h3>
+            <p><strong>공식:</strong> 평균 = (모든 데이터의 합) ÷ (데이터의 개수)</p>
+            <p><strong>계산:</strong> (85 + 92 + 78 + 96 + 88 + 91 + 83 + 89 + 94 + 87) ÷ 10</p>
+            <p><strong>계산:</strong> <span id="sum-result">883</span> ÷ 10</p>
+            <div class="highlight-box green-highlight">
+                <p style="font-size: 18px; font-weight: bold; color: #2e7d32;">
+                    평균 = <span id="mean-result">88.3</span>점
+                </p>
+            </div>
+        </div>
+        
+        <!-- 편차 계산 결과 -->
+        <div id="deviation-section" class="result-section deviation-result">
+            <h3>📏 편차 (Deviation) 계산</h3>
+            <p><strong>공식:</strong> 편차 = 각 데이터 - 평균</p>
+            <p><strong>평균:</strong> <span id="mean-for-dev">88.3</span>점</p>
+            
+            <table class="deviation-table">
+                <thead>
+                    <tr>
+                        <th>데이터</th>
+                        <th>계산</th>
+                        <th>편차</th>
+                    </tr>
+                </thead>
+                <tbody id="deviation-table-body">
+                    <!-- JavaScript로 채움 -->
+                </tbody>
+            </table>
+            
+            <div class="info-box">
+                💡 편차의 합 = <span id="deviation-sum">0.0</span> (항상 0이 됩니다!)
+            </div>
+        </div>
+        
+        <!-- 분산 계산 결과 -->
+        <div id="variance-section" class="result-section variance-result">
+            <h3>📊 분산 (Variance) 계산</h3>
+            <p><strong>공식:</strong> 분산 = (편차²의 합) ÷ (데이터의 개수)</p>
+            <p><strong>단계:</strong> 1) 각 편차를 제곱 → 2) 제곱한 값들을 모두 더함 → 3) 데이터 개수로 나눔</p>
+            
+            <table class="variance-table">
+                <thead>
+                    <tr>
+                        <th>데이터</th>
+                        <th>편차</th>
+                        <th>편차² 계산</th>
+                        <th>편차²</th>
+                    </tr>
+                </thead>
+                <tbody id="variance-table-body">
+                    <!-- JavaScript로 채움 -->
+                </tbody>
+            </table>
+            
+            <p><strong>최종 계산:</strong> 분산 = <span id="squared-sum">221.0</span> ÷ 10</p>
+            <div class="highlight-box purple-highlight">
+                <p style="font-size: 18px; font-weight: bold; color: #7b1fa2;">
+                    분산 = <span id="variance-result">22.1</span>
+                </p>
+            </div>
+            <div class="info-box">
+                💡 분산은 데이터가 평균으로부터 얼마나 퍼져있는지를 나타냅니다!
+            </div>
+        </div>
+        
+        <!-- 표준편차 계산 결과 -->
+        <div id="std-section" class="result-section std-result">
+            <h3>📐 표준편차 (Standard Deviation) 계산</h3>
+            <p><strong>공식:</strong> 표준편차 = √분산</p>
+            <p><strong>의미:</strong> 데이터가 평균으로부터 평균적으로 얼마나 떨어져 있는지를 나타냅니다.</p>
+            
+            <div class="highlight-box red-highlight">
+                <p><strong>계산 과정:</strong></p>
+                <p>분산 = <span id="var-for-std">22.1</span></p>
+                <p>표준편차 = √<span id="var-for-std2">22.1</span> = <span id="std-calc">4.70</span></p>
+                
+                <p style="font-size: 18px; font-weight: bold; color: #c62828; margin-top: 15px;">
+                    표준편차 = <span id="std-result">4.70</span>점
+                </p>
+            </div>
+            
+            <div class="info-box">
+                💡 표준편차가 작을수록 데이터가 평균 주위에 모여있고, 클수록 데이터가 넓게 퍼져있습니다!<br>
+                🎯 이 데이터에서는 대부분의 점수가 평균(88.3점)에서 약 ±4.7점 범위에 있습니다.
+            </div>
+        </div>
+        
+        <!-- 요약 정보 -->
+        <div id="summary-section" class="summary">
+            <h3>📋 계산 결과 요약</h3>
+            <div class="summary-grid">
+                <div id="summary-mean" class="summary-item sum-mean" style="display: none;">
+                    <div>평균</div>
+                    <div style="font-size: 20px;">88.3점</div>
+                </div>
+                <div id="summary-variance" class="summary-item sum-variance" style="display: none;">
+                    <div>분산</div>
+                    <div style="font-size: 20px;">22.1</div>
+                </div>
+                <div id="summary-std" class="summary-item sum-std" style="display: none;">
+                    <div>표준편차</div>
+                    <div style="font-size: 20px;">4.70점</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = [85, 92, 78, 96, 88, 91, 83, 89, 94, 87];
+        let mean, deviations, squaredDeviations, variance, standardDeviation;
+        
+        // 계산 함수들
+        function calculateAll() {
+            mean = data.reduce((sum, value) => sum + value, 0) / data.length;
+            deviations = data.map(value => value - mean);
+            squaredDeviations = deviations.map(dev => dev * dev);
+            variance = squaredDeviations.reduce((sum, value) => sum + value, 0) / data.length;
+            standardDeviation = Math.sqrt(variance);
+        }
+        
+        function showMean() {
+            calculateAll();
+            document.getElementById('mean-section').style.display = 'block';
+            document.getElementById('summary-mean').style.display = 'block';
+            updateSummary();
+        }
+        
+        function showDeviations() {
+            calculateAll();
+            document.getElementById('deviation-section').style.display = 'block';
+            
+            // 편차 테이블 생성
+            const tbody = document.getElementById('deviation-table-body');
+            tbody.innerHTML = '';
+            
+            data.forEach((value, index) => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerHTML = `${value}점`;
+                row.insertCell(1).innerHTML = `${value} - ${mean.toFixed(1)}`;
+                row.insertCell(2).innerHTML = `${deviations[index].toFixed(1)}`;
+            });
+            
+            document.getElementById('deviation-sum').textContent = 
+                deviations.reduce((sum, dev) => sum + dev, 0).toFixed(1);
+            
+            updateSummary();
+        }
+        
+        function showVariance() {
+            calculateAll();
+            document.getElementById('variance-section').style.display = 'block';
+            document.getElementById('summary-variance').style.display = 'block';
+            
+            // 분산 테이블 생성
+            const tbody = document.getElementById('variance-table-body');
+            tbody.innerHTML = '';
+            
+            data.forEach((value, index) => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerHTML = `${value}점`;
+                row.insertCell(1).innerHTML = `${deviations[index].toFixed(1)}`;
+                row.insertCell(2).innerHTML = `(${deviations[index].toFixed(1)})²`;
+                row.insertCell(3).innerHTML = `${squaredDeviations[index].toFixed(1)}`;
+            });
+            
+            // 합계 행 추가
+            const sumRow = tbody.insertRow();
+            sumRow.style.background = '#e1bee7';
+            sumRow.style.fontWeight = 'bold';
+            sumRow.insertCell(0).innerHTML = '편차²의 합';
+            sumRow.cells[0].colSpan = 3;
+            sumRow.insertCell(1).innerHTML = squaredDeviations.reduce((sum, value) => sum + value, 0).toFixed(1);
+            
+            document.getElementById('squared-sum').textContent = 
+                squaredDeviations.reduce((sum, value) => sum + value, 0).toFixed(1);
+            document.getElementById('variance-result').textContent = variance.toFixed(1);
+            
+            updateSummary();
+        }
+        
+        function showStandardDev() {
+            calculateAll();
+            document.getElementById('std-section').style.display = 'block';
+            document.getElementById('summary-std').style.display = 'block';
+            
+            document.getElementById('var-for-std').textContent = variance.toFixed(1);
+            document.getElementById('var-for-std2').textContent = variance.toFixed(1);
+            document.getElementById('std-calc').textContent = standardDeviation.toFixed(2);
+            document.getElementById('std-result').textContent = standardDeviation.toFixed(2);
+            
+            updateSummary();
+        }
+        
+        function resetAll() {
+            const sections = ['mean-section', 'deviation-section', 'variance-section', 'std-section', 'summary-section'];
+            sections.forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+            
+            const summaryItems = ['summary-mean', 'summary-variance', 'summary-std'];
+            summaryItems.forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+        }
+        
+        function updateSummary() {
+            const hasAnyResult = document.getElementById('summary-mean').style.display !== 'none' ||
+                                document.getElementById('summary-variance').style.display !== 'none' ||
+                                document.getElementById('summary-std').style.display !== 'none';
+            
+            if (hasAnyResult) {
+                document.getElementById('summary-section').style.display = 'block';
+            }
+        }
+        
+        // 초기 계산
+        calculateAll();
+    </script>
+</body>
+</html>
